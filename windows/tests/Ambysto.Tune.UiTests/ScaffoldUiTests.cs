@@ -210,8 +210,15 @@ public sealed class ScaffoldUiTests
             dir = dir.Parent;
         }
 
-        if (dir is null || string.Equals(Environment.GetEnvironmentVariable("TUNE_PRO_OFF"), "1", StringComparison.Ordinal))
+        if (dir is null)
         {
+            Assert.Fail("Ambysto.Tune.slnx not found above " + Path.GetDirectoryName(AppSession.AppPath()));
+        }
+
+        if (string.Equals(Environment.GetEnvironmentVariable("TUNE_PRO_OFF"), "1", StringComparison.Ordinal))
+        {
+            // The public variant built from the private tree on purpose: it must carry no module DLL.
+            Assert.IsFalse(hasModule, "TUNE_PRO_OFF=1 builds the public variant, so the app must not carry Ambysto.Tune.Pro.dll.");
             return;
         }
 
