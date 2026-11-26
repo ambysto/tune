@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ambysto.Tune.Core/Ambysto.Tune.Core.csproj" />
+    <Project Path="src/Ambysto.Tune.App/Ambysto.Tune.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ambysto.Tune.Core.Tests/Ambysto.Tune.Core.Tests.csproj" />
+    <Project Path="tests/Ambysto.Tune.UiTests/Ambysto.Tune.UiTests.csproj" />
+  </Folder>
+</Solution>

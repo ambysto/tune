@@ -1,0 +1,4 @@
+.vercel
+dl/*.dmg
+!dl/AmbystoTune.dmg
+dl/*.msi

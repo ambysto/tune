@@ -1,0 +1,634 @@
+<Window
+    x:Class="Ambysto.Tune.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Ambysto Tune">
+    <Grid x:Name="RootGrid"
+          Background="#0B0B0C"
+          RequestedTheme="Dark"
+          AutomationProperties.AutomationId="MainWindowRoot"
+          AutomationProperties.Name="Ambysto Tune">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="1" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <StackPanel Grid.Column="0"
+                    Background="#141416"
+                    Padding="16"
+                    Spacing="8"
+                    AutomationProperties.AutomationId="Sidebar"
+                    AutomationProperties.Name="Navigation Sidebar">
+            <TextBlock Text="AMBYSTO TUNE"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Foreground="#E8E8E6"
+                       AutomationProperties.AutomationId="BrandHeaderText" />
+            <TextBlock x:Name="SidebarEditionText"
+                       Text="Free Edition"
+                       FontSize="12"
+                       Foreground="#DFAE5B"
+                       Margin="0,0,0,8"
+                       AutomationProperties.AutomationId="SidebarEditionText"
+                       AutomationProperties.Name="Free Edition" />
+
+            <Button x:Name="TweaksNavButton"
+                    Content="Tweaks Catalog"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnTweaksNavClick"
+                    AutomationProperties.AutomationId="TweaksNavButton"
+                    AutomationProperties.Name="Tweaks Catalog" />
+            <Button x:Name="StartupNavButton"
+                    Content="Startup Apps"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnStartupNavClick"
+                    AutomationProperties.AutomationId="StartupNavButton"
+                    AutomationProperties.Name="Startup Apps" />
+            <Button x:Name="PrivacyNavButton"
+                    Content="Privacy &amp; Search"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnPrivacyNavClick"
+                    AutomationProperties.AutomationId="PrivacyNavButton"
+                    AutomationProperties.Name="Privacy &amp; Search" />
+            <Button x:Name="JournalNavButton"
+                    Content="Journal &amp; Restore"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnJournalNavClick"
+                    AutomationProperties.AutomationId="JournalNavButton"
+                    AutomationProperties.Name="Journal &amp; Restore" />
+            <Button x:Name="PresetsNavButton"
+                    Content="Presets &amp; Report"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnPresetsNavClick"
+                    AutomationProperties.AutomationId="PresetsNavButton"
+                    AutomationProperties.Name="Presets &amp; Report" />
+            <Button x:Name="SettingsNavButton"
+                    Content="Settings"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnSettingsNavClick"
+                    AutomationProperties.AutomationId="SettingsNavButton"
+                    AutomationProperties.Name="Settings" />
+
+            <Border Height="1" Background="#222224" Margin="0,10,0,10" />
+
+            <Button x:Name="RestoreAllTopButton"
+                    Content="Restore All Changes"
+                    HorizontalAlignment="Stretch"
+                    Click="OnRestoreAllClick"
+                    AutomationProperties.AutomationId="RestoreAllTopButton"
+                    AutomationProperties.Name="Restore All Changes" />
+
+            <Border Height="1" Background="#222224" Margin="0,10,0,10" />
+
+            <Button x:Name="AboutNavButton"
+                    Content="About"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnAboutNavClick"
+                    AutomationProperties.AutomationId="AboutNavButton"
+                    AutomationProperties.Name="About" />
+            <Button x:Name="BuyCoffeeNavButton"
+                    Content="☕ Buy me a coffee"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Click="OnBuyCoffeeClick"
+                    AutomationProperties.AutomationId="BuyCoffeeNavButton"
+                    AutomationProperties.Name="Buy me a coffee" />
+
+            <TextBlock x:Name="SidebarActiveCountText"
+                       Text="Active changes: 0"
+                       FontSize="12"
+                       Foreground="#9A9A9C"
+                       Margin="0,6,0,0"
+                       AutomationProperties.AutomationId="SidebarActiveCountText"
+                       AutomationProperties.Name="Active changes: 0" />
+        </StackPanel>
+
+        <Border Grid.Column="1" Background="#222224" />
+
+        <!-- Main Content Area -->
+        <Grid Grid.Column="2" Padding="24" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Top Status & Relaunch Banner -->
+            <StackPanel Grid.Row="0" Spacing="8">
+                <Border x:Name="OperationStatusBorder"
+                        Background="#161618"
+                        BorderBrush="#2A2A2D"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,8">
+                    <TextBlock x:Name="OperationStatusText"
+                               Text="Ready — every change is captured to journal.jsonl before touching HKCU."
+                               FontSize="12"
+                               Foreground="#E8E8E6"
+                               TextWrapping="Wrap"
+                               AutomationProperties.AutomationId="OperationStatusText"
+                               AutomationProperties.Name="Ready — every change is captured to journal.jsonl before touching HKCU." />
+                </Border>
+
+                <Border x:Name="RelaunchBanner"
+                        Visibility="Collapsed"
+                        Background="#241D12"
+                        BorderBrush="#DFAE5B"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,8"
+                        AutomationProperties.AutomationId="RelaunchBanner">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="RelaunchBannerText"
+                                   Text="Restart File Explorer for this change to take effect."
+                                   VerticalAlignment="Center"
+                                   Foreground="#E8E8E6"
+                                   TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="RelaunchBannerText" />
+                        <Button Grid.Column="1"
+                                x:Name="RestartExplorerNowButton"
+                                Content="Restart Explorer Now"
+                                Click="OnRestartExplorerNowClick"
+                                AutomationProperties.AutomationId="RestartExplorerNowButton"
+                                AutomationProperties.Name="Restart Explorer Now" />
+                        <Button Grid.Column="2"
+                                x:Name="DismissRelaunchButton"
+                                Content="Later"
+                                Click="OnDismissRelaunchClick"
+                                AutomationProperties.AutomationId="DismissRelaunchButton"
+                                AutomationProperties.Name="Later" />
+                    </Grid>
+                </Border>
+
+                <Border x:Name="DriftConfirmBanner"
+                        Visibility="Collapsed"
+                        Background="#281818"
+                        BorderBrush="#E06C75"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,8"
+                        AutomationProperties.AutomationId="DriftConfirmBanner">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="DriftConfirmText"
+                                   Text="One or more settings were changed outside Tune. Overwrite with original captured values?"
+                                   VerticalAlignment="Center"
+                                   Foreground="#E8E8E6"
+                                   TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="DriftConfirmText" />
+                        <Button Grid.Column="1"
+                                x:Name="ConfirmOverwriteDriftButton"
+                                Content="Overwrite &amp; Restore"
+                                Click="OnConfirmOverwriteDriftClick"
+                                AutomationProperties.AutomationId="ConfirmOverwriteDriftButton"
+                                AutomationProperties.Name="Overwrite &amp; Restore" />
+                        <Button Grid.Column="2"
+                                x:Name="SkipDriftedButton"
+                                Content="Keep External Value"
+                                Click="OnSkipDriftedClick"
+                                AutomationProperties.AutomationId="SkipDriftedButton"
+                                AutomationProperties.Name="Keep External Value" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- VIEW 1: TWEAKS CATALOG -->
+            <Grid x:Name="TweaksView"
+                  Grid.Row="2"
+                  Visibility="Visible"
+                  ColumnSpacing="16"
+                  AutomationProperties.AutomationId="TweaksView">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+
+                <Grid Grid.Column="0" RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Tweaks Catalog"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="TweaksTitleText"
+                               AutomationProperties.Name="Tweaks Catalog" />
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6">
+                        <Button Content="All" Click="OnFilterAllClick" AutomationProperties.AutomationId="GroupAllButton" />
+                        <Button Content="Explorer" Click="OnFilterExplorerClick" AutomationProperties.AutomationId="GroupExplorerButton" />
+                        <Button Content="Taskbar" Click="OnFilterTaskbarClick" AutomationProperties.AutomationId="GroupTaskbarButton" />
+                        <Button Content="Animations" Click="OnFilterAnimationsClick" AutomationProperties.AutomationId="GroupAnimationsButton" />
+                        <Button Content="Keyboard" Click="OnFilterKeyboardClick" AutomationProperties.AutomationId="GroupKeyboardButton" />
+                        <Button Content="Screenshots" Click="OnFilterScreenshotsClick" AutomationProperties.AutomationId="GroupScreenshotsButton" />
+                        <Button Content="Privacy" Click="OnFilterPrivacyClick" AutomationProperties.AutomationId="GroupPrivacyButton" />
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="2">
+                        <StackPanel x:Name="TweakRowsPanel"
+                                    Spacing="8"
+                                    AutomationProperties.AutomationId="TweakRowsPanel" />
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- 6-Field Explanation Inspector Card -->
+                <Border Grid.Column="1"
+                        Background="#141416"
+                        BorderBrush="#222224"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16"
+                        AutomationProperties.AutomationId="ExplanationCard">
+                    <ScrollViewer>
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="ExplanationTitleText"
+                                       Text="Select a tweak to inspect its exact registry key and undo behavior"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="#DFAE5B"
+                                       TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="ExplanationTitleText" />
+                            <TextBlock Text="WHAT IT DOES" FontSize="11" Foreground="#8A8A8C" />
+                            <TextBlock x:Name="ExplanationWhatText" Text="—" FontSize="12" Foreground="#E8E8E6" TextWrapping="Wrap" AutomationProperties.AutomationId="ExplanationWhatText" />
+                            <TextBlock Text="WRITES TO" FontSize="11" Foreground="#8A8A8C" />
+                            <TextBlock x:Name="ExplanationWritesText" Text="—" FontSize="12" Foreground="#E8E8E6" TextWrapping="Wrap" AutomationProperties.AutomationId="ExplanationWritesText" />
+                            <TextBlock Text="VALUE WRITTEN" FontSize="11" Foreground="#8A8A8C" />
+                            <TextBlock x:Name="ExplanationValueText" Text="—" FontSize="12" Foreground="#E8E8E6" TextWrapping="Wrap" AutomationProperties.AutomationId="ExplanationValueText" />
+                            <TextBlock Text="TAKES EFFECT" FontSize="11" Foreground="#8A8A8C" />
+                            <TextBlock x:Name="ExplanationTakesEffectText" Text="—" FontSize="12" Foreground="#E8E8E6" TextWrapping="Wrap" AutomationProperties.AutomationId="ExplanationTakesEffectText" />
+                            <TextBlock Text="RISK &amp; CONSEQUENCE" FontSize="11" Foreground="#8A8A8C" />
+                            <TextBlock x:Name="ExplanationRiskText" Text="—" FontSize="12" Foreground="#E8E8E6" TextWrapping="Wrap" AutomationProperties.AutomationId="ExplanationRiskText" />
+                            <TextBlock Text="HOW UNDO WORKS" FontSize="11" Foreground="#8A8A8C" />
+                            <TextBlock x:Name="ExplanationUndoText" Text="—" FontSize="12" Foreground="#E8E8E6" TextWrapping="Wrap" AutomationProperties.AutomationId="ExplanationUndoText" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- VIEW 2: STARTUP APPS -->
+            <ScrollViewer x:Name="StartupView"
+                          Grid.Row="2"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="StartupView">
+                <StackPanel Spacing="12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Startup Apps (Per-User StartupApproved)"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   Foreground="#E8E8E6"
+                                   AutomationProperties.AutomationId="StartupTitleText" />
+                        <Button Grid.Column="1"
+                                Content="Refresh Startup Apps"
+                                Click="OnRefreshStartupClick"
+                                AutomationProperties.AutomationId="RefreshStartupButton" />
+                    </Grid>
+                    <TextBlock Text="Tune toggles per-user StartupApproved flags in HKCU without deleting Run entries or .lnk files. Administrator-installed items are shown read-only."
+                               FontSize="12"
+                               Foreground="#9A9A9C"
+                               TextWrapping="Wrap" />
+                    <StackPanel x:Name="StartupRowsPanel"
+                                Spacing="8"
+                                AutomationProperties.AutomationId="StartupRowsPanel" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 3: PRIVACY & WINDOWS SEARCH -->
+            <ScrollViewer x:Name="PrivacyView"
+                          Grid.Row="2"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="PrivacyView">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Privacy Overview &amp; Windows Search"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="PrivacyTitleText" />
+
+                    <Border Background="#141416" BorderBrush="#222224" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Windows Search Indexer (Read-Only Status)"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="#DFAE5B" />
+                            <TextBlock x:Name="SearchServiceSummaryText"
+                                       Text="Checking Windows Search..."
+                                       FontSize="13"
+                                       Foreground="#E8E8E6"
+                                       TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="SearchServiceSummaryText" />
+                            <StackPanel x:Name="SearchVolumesListPanel" Spacing="4" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Open Search Permissions in Settings"
+                                        Click="OnOpenSearchPermissionsClick"
+                                        AutomationProperties.AutomationId="OpenSearchPermissionsButton" />
+                                <Button Content="Open Indexing Options in Settings"
+                                        Click="OnOpenSearchMoreDetailsClick"
+                                        AutomationProperties.AutomationId="OpenSearchMoreDetailsButton" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel x:Name="PrivacyCardsPanel"
+                                Spacing="10"
+                                AutomationProperties.AutomationId="PrivacyCardsPanel" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 4: JOURNAL & RESTORE -->
+            <ScrollViewer x:Name="JournalView"
+                          Grid.Row="2"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="JournalView">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Journal &amp; Restore"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   Foreground="#E8E8E6"
+                                   AutomationProperties.AutomationId="JournalTitleText" />
+                        <Button Grid.Column="1"
+                                x:Name="RestoreAllButton"
+                                Content="Restore All Active Changes"
+                                Margin="0,0,8,0"
+                                Click="OnRestoreAllClick"
+                                AutomationProperties.AutomationId="RestoreAllButton"
+                                AutomationProperties.Name="Restore All Active Changes" />
+                        <Button Grid.Column="2"
+                                x:Name="OpenJournalFolderButton"
+                                Content="Open Journal &amp; restore.ps1 Folder"
+                                Click="OnOpenJournalFolderClick"
+                                AutomationProperties.AutomationId="OpenJournalFolderButton"
+                                AutomationProperties.Name="Open Journal &amp; restore.ps1 Folder" />
+                    </Grid>
+
+                    <TextBlock x:Name="ActiveJournalCountText"
+                               Text="Active changes on record: 0"
+                               FontSize="13"
+                               Foreground="#DFAE5B"
+                               AutomationProperties.AutomationId="ActiveJournalCountText" />
+
+                    <StackPanel x:Name="ActiveJournalListPanel"
+                                Spacing="8"
+                                AutomationProperties.AutomationId="ActiveJournalListPanel" />
+
+                    <Border Height="1" Background="#222224" Margin="0,8,0,8" />
+
+                    <TextBlock x:Name="HistoryScopeLabel"
+                               Text="Change History (Last 7 Days — Free Edition)"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="HistoryScopeLabel" />
+
+                    <StackPanel x:Name="HistoryListPanel"
+                                Spacing="6"
+                                AutomationProperties.AutomationId="HistoryListPanel" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 5: PRESETS & REPORT -->
+            <ScrollViewer x:Name="PresetsView"
+                          Grid.Row="2"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="PresetsView">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Presets &amp; 'What changed on this PC' Report"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="PresetsTitleText" />
+
+                    <Border x:Name="PresetsProGateBanner"
+                            Background="#1B1914"
+                            BorderBrush="#DFAE5B"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="16"
+                            AutomationProperties.AutomationId="PresetsProGateBanner">
+                        <TextBlock x:Name="PresetsProGateText"
+                                   Text="One-click Presets, unlimited history, and the 'What changed on this PC' Markdown report are Pro features. Restore All and your 7-day journal are always free."
+                                   FontSize="13"
+                                   Foreground="#E8E8E6"
+                                   TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="PresetsProGateText" />
+                    </Border>
+
+                    <StackPanel x:Name="PresetsProContentPanel"
+                                Spacing="12"
+                                AutomationProperties.AutomationId="PresetsProContentPanel">
+                        <StackPanel x:Name="ShippedPresetsPanel" Spacing="8" />
+
+                        <TextBlock x:Name="PresetApplyStatusText"
+                                   Text="Select a preset to apply its curated tweaks."
+                                   FontSize="12"
+                                   Foreground="#DFAE5B"
+                                   TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="PresetApplyStatusText" />
+
+                        <Border Height="1" Background="#222224" Margin="0,6,0,6" />
+
+                        <Button x:Name="GenerateReportButton"
+                                Content="Generate 'What changed on this PC' Markdown Report"
+                                Click="OnGenerateReportClick"
+                                AutomationProperties.AutomationId="GenerateReportButton"
+                                AutomationProperties.Name="Generate 'What changed on this PC' Markdown Report" />
+
+                        <TextBox x:Name="GeneratedReportTextBox"
+                                 Header="Markdown Report Output"
+                                 IsReadOnly="True"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="180"
+                                 FontFamily="Consolas"
+                                 AutomationProperties.AutomationId="GeneratedReportTextBox" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 6: SETTINGS -->
+            <ScrollViewer x:Name="SettingsView"
+                          Grid.Row="2"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="SettingsView">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Settings"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="SettingsTitleText" />
+
+                    <Border Background="#141416" BorderBrush="#222224" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="SAFETY &amp; JOURNAL PREFERENCES"
+                                       FontSize="12"
+                                       Foreground="#DFAE5B" />
+                            <TextBlock Text="Every tweak and startup change is journaled to journal.jsonl in your user profile before touching HKCU."
+                                       FontSize="13"
+                                       Foreground="#E8E8E6"
+                                       TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Open Journal Storage Folder"
+                                        Click="OnOpenJournalFolderClick" />
+                                <Button Content="Restart File Explorer Polite"
+                                        Click="OnRestartExplorerNowClick" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VIEW 7: ABOUT & LICENSE -->
+            <ScrollViewer x:Name="AboutView"
+                          Grid.Row="2"
+                          Visibility="Collapsed"
+                          AutomationProperties.AutomationId="AboutView">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="About Ambysto Tune"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#E8E8E6"
+                               AutomationProperties.AutomationId="AboutTitleText" />
+
+                    <Border Background="#141416" BorderBrush="#222224" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <StackPanel Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <Border Width="56" Height="56" CornerRadius="12" Background="#161618" BorderBrush="#222224" BorderThickness="1" VerticalAlignment="Top">
+                                    <Image x:Name="AboutLogoImage"
+                                           Width="48"
+                                           Height="48"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           AutomationProperties.AutomationId="AboutLogoImage"
+                                           AutomationProperties.Name="Ambysto Tune Logo" />
+                                </Border>
+                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock Text="Ambysto Tune"
+                                               FontSize="18"
+                                               FontWeight="SemiBold"
+                                               Foreground="#E8E8E6"
+                                               AutomationProperties.AutomationId="AboutAppNameText" />
+                                    <TextBlock x:Name="AboutVersionText"
+                                               Text="Version 0.1.1 (Windows 11 x64)"
+                                               FontSize="13"
+                                               Foreground="#DFAE5B"
+                                               AutomationProperties.AutomationId="AboutVersionText" />
+                                    <TextBlock x:Name="AboutDeveloperText"
+                                               Text="Developed by Ambysto · Measure first, change safely, always reversible."
+                                               FontSize="12"
+                                               Foreground="#9A9A9C"
+                                               TextWrapping="Wrap"
+                                               AutomationProperties.AutomationId="AboutDeveloperText" />
+                                    <TextBlock x:Name="AboutWebsiteText"
+                                               Text="Website: https://tune.ambysto.com"
+                                               FontSize="12"
+                                               Foreground="#9A9A9C"
+                                               AutomationProperties.AutomationId="AboutWebsiteText" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="OpenWebsiteButton"
+                                        Content="Website (tune.ambysto.com)"
+                                        Click="OnOpenWebsiteClick"
+                                        AutomationProperties.AutomationId="OpenWebsiteButton" />
+                                <Button x:Name="StarOnGitHubButton"
+                                        Click="OnStarOnGitHubClick"
+                                        AutomationProperties.AutomationId="StarOnGitHubButton"
+                                        AutomationProperties.Name="Star us on GitHub">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <!-- GitHub mark (Octicons mark-github, MIT): decorative; the button's name is its text. -->
+                                        <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+                                            <Path Width="16" Height="16" Fill="{ThemeResource TextFillColorPrimaryBrush}"
+                                                  Data="M8,0 C3.58,0 0,3.58 0,8 C0,11.54 2.29,14.53 5.47,15.59 C5.87,15.66 6.02,15.42 6.02,15.21 C6.02,15.02 6.01,14.39 6.01,13.72 C4,14.09 3.48,13.23 3.32,12.78 C3.23,12.55 2.84,11.84 2.5,11.65 C2.22,11.5 1.82,11.13 2.49,11.12 C3.12,11.11 3.57,11.7 3.72,11.94 C4.44,13.15 5.59,12.81 6.05,12.6 C6.12,12.08 6.33,11.73 6.56,11.53 C4.78,11.33 2.92,10.64 2.92,7.58 C2.92,6.71 3.23,5.99 3.74,5.43 C3.66,5.23 3.38,4.41 3.82,3.31 C3.82,3.31 4.49,3.1 6.02,4.13 C6.66,3.95 7.34,3.86 8.02,3.86 C8.7,3.86 9.38,3.95 10.02,4.13 C11.55,3.09 12.22,3.31 12.22,3.31 C12.66,4.41 12.38,5.23 12.3,5.43 C12.81,5.99 13.12,6.7 13.12,7.58 C13.12,10.66 11.25,11.33 9.47,11.53 C9.76,11.78 10.01,12.26 10.01,13.01 C10.01,14.08 10,14.94 10,15.21 C10,15.42 10.15,15.67 10.55,15.59 C13.71,14.53 16,11.53 16,8 C16,3.58 12.42,0 8,0 Z" />
+                                        </Viewbox>
+                                        <TextBlock Text="Star us on GitHub" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="CheckForUpdatesButton"
+                                        Content="Check for Updates"
+                                        Click="OnCheckForUpdatesClick"
+                                        AutomationProperties.AutomationId="CheckForUpdatesButton" />
+                                <Button x:Name="OpenUpdateDownloadButton"
+                                        Content="Open Download Page"
+                                        Visibility="Collapsed"
+                                        Click="OnOpenUpdateDownloadClick"
+                                        AutomationProperties.AutomationId="OpenUpdateDownloadButton" />
+                                <Button x:Name="AboutBuyCoffeeButton"
+                                        Content="☕ Buy me a coffee"
+                                        Click="OnBuyCoffeeClick"
+                                        AutomationProperties.AutomationId="AboutBuyCoffeeButton" />
+                            </StackPanel>
+                            <TextBlock x:Name="UpdateStatusText"
+                                       Text="Installed version: 0.1.1"
+                                       FontSize="12"
+                                       Foreground="#9A9A9C"
+                                       TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="UpdateStatusText" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#141416" BorderBrush="#222224" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="LicenseEditionText"
+                                       Text="Edition: Free"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="#DFAE5B"
+                                       AutomationProperties.AutomationId="LicenseEditionText" />
+                            <TextBox x:Name="LicenseKeyInputBox"
+                                     Header="Ambysto License Key (Offline Ed25519 Verification)"
+                                     PlaceholderText="AMBYSTO-..."
+                                     AutomationProperties.AutomationId="LicenseKeyInputBox" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="ActivateLicenseButton"
+                                        Content="Activate License Key"
+                                        Click="OnActivateLicenseClick"
+                                        AutomationProperties.AutomationId="ActivateLicenseButton" />
+                                <Button x:Name="DeactivateLicenseButton"
+                                        Content="Deactivate Key"
+                                        Click="OnDeactivateLicenseClick"
+                                        AutomationProperties.AutomationId="DeactivateLicenseButton" />
+                            </StackPanel>
+                            <TextBlock x:Name="LicenseStatusText"
+                                       Text="No license key active. Safety, journal, and Restore All are always free."
+                                       FontSize="12"
+                                       Foreground="#9A9A9C"
+                                       TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="LicenseStatusText" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

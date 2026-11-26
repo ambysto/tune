@@ -1,0 +1,8 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Color x:Key="AmbystoAmberColor">#FFDFAE5B</Color>
+  <Color x:Key="AmbystoInkColor">#FFE8E8E6</Color>
+  <SolidColorBrush x:Key="AmbystoAmberBrush" Color="{StaticResource AmbystoAmberColor}" />
+  <SolidColorBrush x:Key="AmbystoInkBrush" Color="{StaticResource AmbystoInkColor}" />
+</ResourceDictionary>

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambysto Tune: a switch, and the way back</title>
+<meta name="description" content="50 macOS tweaks for Finder, the Dock, Mission Control, keyboard and screenshots, each a switch that saves the original value first and puts it back in one click. No admin password, no system permissions.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:title" content="Ambysto Tune: a switch, and the way back">
+<meta property="og:description" content="Every tweak saves the value it replaces before it writes. One click puts it back. Restore all puts your Mac back.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/img/dock-dark.webp">
+<link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 7 9' shape-rendering='crispEdges'%3E%3Crect x='-1' y='-1' width='7' height='9' fill='%230b0b0c'/%3E%3Cpath fill='%23e8e8e6' d='M0 0h5v1H0zM2 1h1v6H2z'/%3E%3Cpath fill='%23dfae5b' d='M2 6h1v1H2z'/%3E%3C/svg%3E">
+<style>
+@font-face {
+  font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(fonts/geist-latin.woff2) format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin.woff2) format("woff2");
+}
+:root {
+  --bg: #0b0b0c;
+  --panel: #101011;
+  --ink: #e8e8e6;
+  --mute: #8a8a8c;
+  --rule: #222224;
+  --dim: #3a3a3c;
+  --sans: "Geist", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  scrollbar-color: var(--dim) var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--ink); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, ul, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+img { max-width: 100%; height: auto; display: block; }
+b { font-weight: 600; }
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 48px); }
+
+/* tone: identity only, never status */
+.t-tune { --tone: #dfae5b; }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--rule); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-block: 10px; }
+.brandmark { display: inline-flex; align-items: center; gap: 0.7em; font-family: var(--mono); font-size: 15px; line-height: 1; flex: none; }
+.brandmark svg { height: 22px; width: auto; }
+.brandmark b { font-weight: 700; }
+.brandmark .co { color: var(--mute); }
+.brandmark .nm { color: var(--tone); font-weight: 700; }
+.topbar .note { text-align: right; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 500; font-size: 0.875rem; line-height: 1;
+  padding: 14px 20px; border-radius: 6px; border: 1px solid var(--ink);
+  background: transparent; color: var(--ink); cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn.primary { background: var(--ink); color: var(--bg); }
+.btn.primary:hover { background: #ffffff; border-color: #ffffff; }
+.btn[aria-disabled="true"] { opacity: 0.5; cursor: progress; }
+.btn.primary[aria-disabled="true"]:hover { background: var(--ink); border-color: var(--ink); }
+
+/* shared text */
+.leader { align-self: flex-end; height: 0.5em; margin-bottom: 0.3em; min-width: 24px; border-bottom: 2px dotted var(--dim); }
+.note { font-family: var(--mono); font-size: 0.75rem; color: var(--mute); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin-top: 36px; }
+.block { padding-block: clamp(56px, 8vw, 112px); border-top: 1px solid var(--rule); scroll-margin-top: 112px; }
+h2 { font-family: var(--mono); font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; font-size: clamp(1.75rem, 3.4vw, 2.875rem); text-wrap: balance; }
+.lede { margin-top: 14px; max-width: 62ch; color: var(--mute); text-wrap: pretty; }
+.lede b { color: var(--ink); }
+.after { margin-top: 20px; }
+
+/* hero: the ledger */
+.hero { padding-top: clamp(40px, 7vw, 88px); padding-bottom: clamp(56px, 8vw, 104px); }
+.bar { display: block; width: 56px; height: 4px; margin-bottom: 22px; background: var(--tone); }
+.what { max-width: 52ch; margin-bottom: clamp(24px, 4vw, 44px); font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.45; text-wrap: pretty; }
+.what b { font-weight: 700; }
+.lg { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--rule); }
+.say, .out { padding-block: clamp(14px, 2.2vw, 28px); border-bottom: 1px solid var(--rule); }
+.say {
+  grid-column: 1; display: flex; align-items: flex-end; gap: 20px;
+  font-family: var(--mono); font-weight: 700; line-height: 1; letter-spacing: -0.03em;
+  font-size: clamp(1.5rem, 4vw, 3.75rem);
+}
+.say::after { content: ""; flex: 1; align-self: flex-end; height: 0.5em; margin-bottom: 0.3em; min-width: 24px; border-bottom: 2px dotted var(--dim); }
+.out {
+  grid-column: 2; display: flex; align-items: flex-end; padding-left: 20px;
+  font-family: var(--mono); font-size: clamp(0.875rem, 1.2vw, 1.0625rem); line-height: 1.35; color: var(--mute);
+}
+@media (max-width: 719px) {
+  .lg { grid-template-columns: minmax(0, 1fr); }
+  .say { border-bottom: 0; padding-bottom: 6px; }
+  .say::after { display: none; }
+  .out { grid-column: 1; padding-left: 0; padding-top: 0; }
+}
+
+/* screenshots */
+.shot { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.hero .shot { margin-top: clamp(40px, 6vw, 72px); }
+
+/* problem */
+.problem p { max-width: 30em; font-size: clamp(1.25rem, 2.6vw, 1.75rem); line-height: 1.35; letter-spacing: -0.015em; text-wrap: pretty; }
+.problem p + p { margin-top: 18px; }
+.problem p.dim { color: var(--mute); }
+
+/* copy beside a screenshot */
+.split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
+.split.flip { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+.split.flip .copy { order: 2; }
+@media (max-width: 899px) {
+  .split, .split.flip { grid-template-columns: minmax(0, 1fr); }
+  .split.flip .copy { order: 0; }
+}
+
+/* ledger rows: views, numbers, refusals */
+.rows { margin-top: 40px; border-top: 1px solid var(--rule); }
+.rows li { display: grid; grid-template-columns: minmax(0, max-content) minmax(24px, 1fr) minmax(0, 46ch); align-items: baseline; column-gap: 20px; padding-block: 18px; border-bottom: 1px solid var(--rule); }
+.rows .no { font-family: var(--mono); font-weight: 700; font-size: 1.0625rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.rows .leader { align-self: start; margin-top: 0.4em; margin-bottom: 0; }
+.rows .why { color: var(--mute); }
+.rows.stats .leader { align-self: center; margin-top: 0; }
+.rows.stats .no { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1; letter-spacing: -0.03em; }
+@media (max-width: 859px) {
+  .rows li { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .rows .leader { display: none; }
+}
+
+/* free and pro: one receipt */
+.receipt { max-width: 640px; margin-top: 40px; padding: clamp(20px, 3vw, 32px); background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; }
+.receipt table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.4; }
+.receipt th, .receipt td { padding: 8px 12px 8px 0; text-align: left; vertical-align: baseline; font-weight: 400; }
+.receipt th:last-child, .receipt td:last-child { padding-right: 0; }
+.receipt thead th { white-space: nowrap; padding-bottom: 14px; border-bottom: 1px dashed var(--dim); font-weight: 700; font-size: 1.125rem; }
+.receipt tbody tr:first-child td { padding-top: 14px; }
+.receipt td:first-child { color: var(--mute); }
+.receipt td.y { color: var(--ink); }
+.receipt td.n { color: var(--mute); }
+@media (max-width: 599px) {
+  .receipt tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  .receipt thead th:first-child { display: none; }
+  .receipt tbody tr { padding-block: 10px; border-bottom: 1px solid var(--rule); }
+  .receipt tbody tr:first-child { padding-top: 14px; }
+  .receipt tbody tr:last-child { border-bottom: 0; padding-bottom: 0; }
+  .receipt tbody tr:first-child td { padding-top: 0; }
+  .receipt td { padding: 0; }
+  .receipt td:first-child { grid-column: 1 / -1; padding-bottom: 4px; }
+}
+
+/* download and buy */
+.btn.small { padding: 10px 14px; font-size: 0.8125rem; }
+.dl-meta { margin-top: 14px; }
+.price-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin-top: 28px; }
+.notice { font-family: var(--mono); font-size: 0.8125rem; color: var(--tone); min-height: 1.4em; margin-top: 10px; }
+.btn:not(.primary):hover { background: var(--panel); }
+.ticks { margin-top: 28px; border-top: 1px solid var(--rule); max-width: 62ch; }
+.ticks li { display: flex; gap: 14px; align-items: baseline; padding-block: 10px; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; color: var(--mute); }
+.ticks li::before { content: ""; flex: none; width: 6px; height: 10px; background: var(--tone, var(--ink)); transform: translateY(1px); }
+.ticks li > span { min-width: 0; }
+.ticks strong { font-family: var(--mono); font-weight: 500; font-size: 0.875rem; color: var(--ink); }
+
+/* questions */
+.faq { margin-top: 36px; border-top: 1px solid var(--rule); max-width: 760px; }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary { display: flex; justify-content: space-between; gap: 16px; padding-block: 18px; cursor: pointer; list-style: none; font-family: var(--mono); font-weight: 500; font-size: 1rem; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--mute); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { padding-bottom: 20px; max-width: 62ch; color: var(--mute); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-block: 40px 56px; border-top: 1px solid var(--rule); }
+.foot p { font-family: var(--mono); font-size: 0.75rem; color: var(--mute); }
+.suite-line { margin-bottom: 14px; }
+.suite-line a, .foot a, .note a { text-decoration: underline; text-underline-offset: 3px; }
+.foot div { display: grid; gap: 4px; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--mono); font-size: 0.75rem; color: var(--mute); }
+.foot nav a { text-decoration: none; }
+.foot nav a:hover { color: var(--ink); }
+</style>
+</head>
+<body class="t-tune">
+
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brandmark" href="/">
+      <svg viewBox="0 0 5 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="#e8e8e6" d="M.04 .04h.92v.92h-.92zM1.04 .04h.92v.92h-.92zM2.04 .04h.92v.92h-.92zM3.04 .04h.92v.92h-.92zM4.04 .04h.92v.92h-.92zM2.04 1.04h.92v.92h-.92zM2.04 2.04h.92v.92h-.92zM2.04 3.04h.92v.92h-.92zM2.04 4.04h.92v.92h-.92zM2.04 5.04h.92v.92h-.92z"/><path fill="#dfae5b" d="M2.04 6.04h.92v.92h-.92z"/></svg>
+      <span><span class="co">Ambysto</span> <span class="nm">Tune</span></span>
+    </a>
+    <a class="btn primary small" href="#download">Download</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero" aria-label="Ambysto Tune">
+    <span class="bar" aria-hidden="true"></span>
+    <p class="note suite-line">Part of the <a href="https://suite.ambysto.com">Ambysto Pro Suite</a>, the jet-pack for every vibeworker</p>
+    <p class="what">Tune turns 50 hidden macOS settings into switches. Before it writes anything, it saves the value it replaces. <b>One click puts that value back.</b> Restore all puts your Mac back.</p>
+    <div class="lg">
+      <h1 class="say">A switch. And the way back.</h1>
+      <p class="out">macOS 14+ · Windows 11 24H2+ (x64)</p>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="/download">Download for Mac</a>
+      <a class="btn" href="https://github.com/ambysto/ambysto-downloads/releases/download/windows-v0.1.1/AmbystoTune.msi">Download for Windows</a>
+      <a class="btn" href="#price-title">Free · Pro $19.99</a>
+      <a class="btn" href="https://suite.ambysto.com">See the Suite</a>
+    </div>
+    <p class="note dl-meta">Version 0.1.1 · macOS Universal (.dmg) &amp; Windows 11 x64 (.msi) · no admin password · no system permissions · <a href="#download">first launch</a></p>
+    <figure class="shot">
+      <img src="img/dock-dark.webp" width="1700" height="1095" alt="Ambysto Tune, Dock page: each tweak is a switch with a risk label, a one-line explanation and a Details disclosure">
+    </figure>
+  </section>
+
+  <section class="wrap block problem">
+    <p>Every Mac guide ends in a Terminal command. Paste it, and something changes.</p>
+    <p>Then it's a week later. Which command was it? What was the value before? How do you put it back?</p>
+    <p class="dim">Tune writes that down before it changes anything.</p>
+  </section>
+
+  <section class="wrap block" aria-labelledby="what-title">
+    <h2 id="what-title">50 switches. One journal.</h2>
+    <p class="lede">Each switch shows what it does, the exact key it writes, when you'll see it and how risky it is. Tune changes nothing until you do.</p>
+    <ul class="rows">
+      <li><h3 class="no">Finder</h3><span class="leader" aria-hidden="true"></span><p class="why">Hidden files, extensions, path and status bar, folders first, search this folder, no .DS_Store on shares.</p></li>
+      <li><h3 class="no">Dock</h3><span class="leader" aria-hidden="true"></span><p class="why">Auto-hide with no delay, no recent apps, no bounce, size, position, minimize into the app icon.</p></li>
+      <li><h3 class="no">Mission Control</h3><span class="leader" aria-hidden="true"></span><p class="why">Keep Spaces in the order you set, group windows by app, a faster animation.</p></li>
+      <li><h3 class="no">Keyboard and text</h3><span class="leader" aria-hidden="true"></span><p class="why">Hold a key to repeat it. Turn off autocorrect, smart quotes, smart dashes and inline prediction.</p></li>
+      <li><h3 class="no">Screenshots</h3><span class="leader" aria-hidden="true"></span><p class="why">Where they're saved, JPEG instead of PNG, no shadow, no floating thumbnail, the pointer included.</p></li>
+      <li><h3 class="no">Login items</h3><span class="leader" aria-hidden="true"></span><p class="why">Your own LaunchAgents as switches. Agents and daemons installed by an administrator are listed, read only.</p></li>
+      <li><h3 class="no">Privacy and Spotlight</h3><span class="leader" aria-hidden="true"></span><p class="why">A guided checklist that opens the right Settings pane. Spotlight index status, with a link to its settings.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap block" aria-labelledby="journal-title">
+    <div class="split">
+      <div class="copy">
+        <h2 id="journal-title">Saved before. Checked after.</h2>
+        <p class="lede">Every change is written to the journal before your Mac is touched. Tune reads the value back after writing it, to be sure it took.</p>
+        <p class="lede"><b>Restore one tweak, or all of them.</b> If something else changes a setting later, Tune notices at launch and tells you. Before you uninstall, one button puts everything back, and a restore script works even without the app.</p>
+      </div>
+      <figure class="shot">
+        <img src="img/journal-dark.webp" width="1700" height="1095" loading="lazy" alt="Tune journal: the restore script path, and a history of captured, applied and restored tweaks with their times">
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="login-title">
+    <div class="split flip">
+      <div class="copy">
+        <h2 id="login-title">What starts when you log in.</h2>
+        <p class="lede">Each item gets a plain name, what it runs, when it starts, and what stops working if you turn it off.</p>
+        <p class="lede"><b>Your own agents get a switch.</b> Items installed by an administrator are shown and left alone. The plist file itself is never moved, edited or deleted.</p>
+      </div>
+      <figure class="shot">
+        <img src="img/loginItems-dark.webp" width="1700" height="1095" loading="lazy" alt="Tune login items: background items with what they run, when they start, what turning them off changes, and a read-only label for items an administrator installed">
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="safety-title">
+    <h2 id="safety-title">What Tune will not do.</h2>
+    <p class="lede">The rules are in the spec, not in a settings screen.</p>
+    <ul class="rows">
+      <li><span class="no">No admin password.</span><span class="leader" aria-hidden="true"></span><span class="why">No sudo, no privileged helper, no Full Disk Access, Accessibility or Automation prompt.</span></li>
+      <li><span class="no">No write without a saved original.</span><span class="leader" aria-hidden="true"></span><span class="why">If the current value can't be read, or a profile manages it, the tweak is refused and the reason shown.</span></li>
+      <li><span class="no">No security trade-offs.</span><span class="leader" aria-hidden="true"></span><span class="why">Gatekeeper, quarantine, firewall, FileVault and software updates are never offered as tweaks.</span></li>
+      <li><span class="no">No surprise restarts.</span><span class="leader" aria-hidden="true"></span><span class="why">When a tweak needs Finder or the Dock relaunched, Tune asks first. Nothing needs a reboot or a logout.</span></li>
+      <li><span class="no">No touching Apple's agents.</span><span class="leader" aria-hidden="true"></span><span class="why">macOS's own agents are never listed or switched. Items an administrator installed are shown read only.</span></li>
+      <li><span class="no">No uploads.</span><span class="leader" aria-hidden="true"></span><span class="why">The journal and everything else stay on your Mac. No telemetry, no account.</span></li>
+    </ul>
+  </section>
+
+  <section class="wrap block" aria-labelledby="price-title">
+    <h2 id="price-title">Free is the whole app.</h2>
+    <p class="lede">Every tweak, every restore and every safety check is free, forever. We only charge when you are happy to pay.</p>
+    <div class="receipt">
+      <table>
+        <thead><tr><th></th><th>Free · $0</th><th>Pro · $19.99</th></tr></thead>
+        <tbody>
+          <tr><td>All 50 tweaks, login items, privacy, Spotlight</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+          <tr><td>Save first, restore, Restore all, restore script</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+          <tr><td>Notice of settings changed outside Tune</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+          <tr><td>History</td><td class="n">Last 7 days shown</td><td class="y">Everything</td></tr>
+          <tr><td>Presets: Quiet Dock, Developer Finder, Fewer animations, Calm typing</td><td class="n">No</td><td class="y">Yes</td></tr>
+          <tr><td>Export and import presets between Macs</td><td class="n">No</td><td class="y">Yes</td></tr>
+          <tr><td>"What changed on this Mac" report (Markdown)</td><td class="n">No</td><td class="y">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="price-actions">
+      <a class="btn primary" href="/download">Download free</a>
+      <button class="btn" type="button" data-buy="tune">Buy Pro · $19.99 one-time</button>
+    </div>
+    <p class="notice" id="notice-tune" role="status"></p>
+    <p class="note after">Pro adds conveniences, nothing you need to get your settings back. One key, verified offline. No subscription, no auto-renewal. <a href="/refund-policy">Full refund within 14 days of purchase</a>. Only pay if Tune made your Mac feel like yours and you want to support independent development.</p>
+  </section>
+
+  <section class="wrap block" aria-labelledby="questions-title">
+    <h2 id="questions-title">Fair ones.</h2>
+    <div class="faq">
+      <details>
+        <summary>Why doesn't it need any permissions?</summary>
+        <p>Every tweak is a preference that your own user account is allowed to change. Tune writes it the way macOS expects, through the preferences system, never by editing files on disk. Login items are switched with launchctl for your own user only.</p>
+      </details>
+      <details>
+        <summary>What if I uninstall Tune with tweaks still on?</summary>
+        <p>Press "Restore everything before uninstalling" first. If you forgot, the restore script in Application Support puts the saved values back without the app.</p>
+      </details>
+      <details>
+        <summary>Some switches are already on when I open it.</summary>
+        <p>That means your Mac already behaves that way, by default or because you set it before. Tune says so, and records the original if you change it.</p>
+      </details>
+      <details>
+        <summary>Why isn't it on the Mac App Store?</summary>
+        <p>App Store apps are sandboxed and can't change another app's preferences or manage login items. Tune is sold directly.</p>
+      </details>
+      <details>
+        <summary>Windows?</summary>
+        <p>Yes. The native Windows 11 app is built from the same written spec and safety rules: per-user registry and StartupApproved changes only, write-ahead journal, PowerShell restore script, and zero admin prompts.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap block" id="download" aria-labelledby="close-title">
+    <h2 id="close-title">Change it. Keep the way back.</h2>
+    <p class="lede">Ambysto Tune for macOS 14 Sonoma or later and Windows 11 24H2+ (x64). Free to use, forever.</p>
+    <div class="actions">
+      <a class="btn primary" href="/download">Download for Mac</a>
+      <a class="btn" href="https://github.com/ambysto/ambysto-downloads/releases/download/windows-v0.1.1/AmbystoTune.msi">Download for Windows</a>
+    </div>
+    <p class="note dl-meta">Version 0.1.1 · macOS Universal (.dmg, Apple Silicon and Intel) · Windows 11 24H2+ x64 (.msi, per-user)</p>
+    <ul class="ticks">
+      <li><span><strong>Tester build (macOS).</strong> Not notarized by Apple yet, so the first launch is blocked with "Apple could not verify".</span></li>
+      <li><span><strong>To open it once on Mac:</strong> System Settings → Privacy &amp; Security, then <strong>Open Anyway</strong> next to Ambysto Tune.</span></li>
+      <li><span><strong>Windows preview.</strong> Not code-signed yet, so SmartScreen may warn on the first run: choose <strong>More info</strong>, then <strong>Run anyway</strong>. It installs for your user, no admin needed.</span></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <div>
+    <p>(c) Ambysto 2026 · <a href="mailto:contact@ambysto.com">contact@ambysto.com</a></p>
+    <p>Part of the <a href="https://suite.ambysto.com">Ambysto Pro Suite</a>. Not affiliated with Apple or Microsoft.</p>
+  </div>
+  <nav aria-label="Legal">
+    <a href="/terms">Terms of Service</a>
+    <a href="/privacy-policy">Privacy Policy</a>
+    <a href="/refund-policy">Refund Policy</a>
+    <a href="https://ambysto.com">ambysto.com</a>
+  </nav>
+</footer>
+
+<script>
+  // Buy action: no checkout is connected; say so, charge nothing.
+  document.querySelectorAll("[data-buy]").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.getElementById("notice-" + b.dataset.buy).textContent = "Checkout is opening soon. Early users get Pro access free.";
+    });
+  });
+</script>
+</body>
+</html>

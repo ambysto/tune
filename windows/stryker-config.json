@@ -1,0 +1,19 @@
+{
+  "stryker-config": {
+    "project": "Ambysto.Tune.Core.csproj",
+    "test-projects": [ "Ambysto.Tune.Core.Tests.csproj" ],
+    "test-case-filter": "TestCategory!=Console&TestCategory!=Admin&TestCategory!=ProDebug",
+    "mutate": [
+      "**/Tweaks/TweakEngine.cs",
+      "**/Journal/JournalStore.cs",
+      "**/Journal/RestoreScriptGenerator.cs",
+      "**/Startup/StartupManager.cs"
+    ],
+    "concurrency": 4,
+    "mutation-level": "Standard",
+    "coverage-analysis": "perTest",
+    "reporters": [ "json", "html", "cleartext" ],
+    "thresholds": { "high": 90, "low": 75, "break": 0 },
+    "additional-timeout": 20000
+  }
+}
